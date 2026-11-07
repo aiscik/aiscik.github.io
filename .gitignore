@@ -7,3 +7,7 @@
 # Working notes. The repo serves its whole tree, so anything committed here
 # is readable at aiscik.github.io/<path>.
 handoff.md
+
+# OpenReview matching scripts and reviewer-assignment data. Confidential, and
+# the same rule applies: committed files are served publicly.
+reviewing/

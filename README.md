@@ -33,7 +33,7 @@ then visit <http://localhost:8000>.
 
 ## Replacing placeholder content
 
-- **Text**: the held (commented-out) lorem ipsum lives in `call-for-papers/index.html`; each section on every page is marked with a `<!-- ======= SECTION ======= -->` comment.
+- **Text**: each section on every page is marked with a `<!-- ======= SECTION ======= -->` comment.
 - **Headshots**: drop real photos (ideally square-ish, ≥400px wide) into `assets/headshots/` and update the `src` attributes. The arched-frame placeholder SVGs can be deleted once replaced.
 - **Colors/fonts**: edit the CSS custom properties in the `:root` block at the top of `css/styles.css`.
 

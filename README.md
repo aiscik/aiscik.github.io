@@ -4,16 +4,20 @@ Static website for the NeurIPS 2026 workshop. Plain HTML/CSS/JS — no build ste
 
 ## Structure
 
-Three pages, navigated by the top menu (About uses the full title banner; the
+Four pages, navigated by the top menu (About uses the full title banner; the
 others use a slimmer one):
 
 ```
 index.html                   # About: the workshop, scope, dates, speakers, organizers
 schedule/index.html          # Schedule: the day's schedule
+papers/index.html            # Papers: interactive map + list of accepted papers
+papers/data.js               # generated paper data for the map (do not edit by hand)
 call-for-papers/index.html   # Call for Papers: call (with scope), tracks, guidelines
 css/styles.css               # all styling (design tokens at the top in :root)
-js/main.js                   # mobile nav toggle (site works without JS)
-assets/headshots/            # placeholder headshot SVGs — replace with real photos
+css/papers.css               # Papers-page styling only
+js/main.js                   # mobile nav toggle and section dropdowns
+js/papers-graph.js           # the paper map (D3 force layout, loaded from jsDelivr)
+assets/headshots/            # speaker, panelist and organizer photos
 ```
 
 The Schedule page links across to the speaker cards on the About page
@@ -34,8 +38,28 @@ then visit <http://localhost:8000>.
 ## Replacing placeholder content
 
 - **Text**: each section on every page is marked with a `<!-- ======= SECTION ======= -->` comment.
-- **Headshots**: drop real photos (ideally square-ish, ≥400px wide) into `assets/headshots/` and update the `src` attributes. The arched-frame placeholder SVGs can be deleted once replaced.
+- **Headshots**: drop photos (ideally square-ish, ≥400px wide) into `assets/headshots/` and update the `src` attributes.
 - **Colors/fonts**: edit the CSS custom properties in the `:root` block at the top of `css/styles.css`.
+
+## Updating the Papers map
+
+`papers/data.js` is generated from OpenReview by `fetch_accepted_papers.py`, which
+lives in the organizers' local `reviewing/` folder (kept out of the repo because it
+sits beside OpenReview credentials). It needs a Program Chair login:
+
+```bash
+cd reviewing && set -a && source secrets.env && set +a && python3 fetch_accepted_papers.py
+```
+
+To rebuild from the last fetch without logging in (for example after editing the
+keyword synonym list in the script), run it with `--build-only`. After
+regenerating, bump the `?v=N` on `data.js` in `papers/index.html`.
+
+Papers are linked by keywords only: the same keyword (strongest), keywords that
+share a distinctive word, and, for a paper no keyword joins to anything, the
+paper whose title and abstract are most similar. Topics and academic fields from
+the submission form are never published, because the form told authors they were
+used only for reviewer matching.
 
 ## Deploying
 

@@ -1,0 +1,598 @@
+/* =====================================================
+   Papers page: the interactive map of accepted papers
+   (js/papers-graph.js). Loaded only on /papers/; the
+   palette and fonts come from the :root tokens in
+   styles.css.
+   ===================================================== */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.pg-track-research    { --c: var(--rubric); }
+.pg-track-datasets    { --c: var(--indigo); }
+.pg-track-perspectives { --c: var(--pop-orange); }
+
+.pg-dot {
+  display: inline-block;
+  flex: none;
+  width: 0.72rem;
+  height: 0.72rem;
+  border-radius: 50%;
+  background: var(--c, var(--ink));
+}
+
+/* ---------------- The map band ---------------- */
+
+/* The map runs the full width of the window, inside the usual gutter, and
+   opens straight under the banner. */
+.pg {
+  margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
+  padding: 0 var(--page-pad);
+  scroll-margin-top: calc(var(--nav-h) + 0.75rem);
+}
+
+.pg-sample {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 1rem;
+  border-left: 4px solid var(--pop-orange);
+  background: color-mix(in srgb, var(--pop-orange) 12%, var(--vellum));
+  font-size: 0.9rem;
+}
+
+.pg-frame { position: relative; }
+
+.pg-stage {
+  position: relative;
+  height: clamp(32rem, 80vh, 54rem);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  --pg-ground: #f7f8f8;
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--gold) 28%, transparent) 1px, transparent 0) 0 0 / 24px 24px,
+    var(--pg-ground);
+  overflow: hidden;
+}
+
+.pg-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+.pg-svg:active { cursor: grabbing; }
+
+.pg-error { padding: 2rem; max-width: 36rem; }
+
+/* Floating cards: filters, details, hint, view controls */
+.pg-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(8, 44, 66, 0.09);
+}
+
+/* ---------------- Filters ---------------- */
+
+.pg-filters {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  width: 17.5rem;
+  overflow-y: auto;
+  padding: 1rem 1.15rem 1.2rem;
+  z-index: 2;
+}
+.pg-filters.is-collapsed { bottom: auto; }
+.pg-filters.is-collapsed .pg-filters-body { display: none; }
+
+.pg-filters-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.pg-filters-head h3 { font-size: 1.3rem; }
+
+.pg-hide {
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  padding: 0.2rem 0;
+  cursor: pointer;
+}
+.pg-hide:hover { color: var(--rubric); }
+
+.pg-search {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.85rem 0 0;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--vellum);
+}
+.pg-search:focus-within { border-color: var(--rubric); }
+.pg-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+.pg-search kbd {
+  font: inherit;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0 0.35rem;
+  background: #fff;
+}
+
+.pg-results {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  max-height: 15rem;
+  overflow-y: auto;
+}
+.pg-results li + li { border-top: 1px solid var(--line); }
+.pg-results button {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pg-results button:hover,
+.pg-results button:focus-visible { background: var(--vellum-deep); }
+.pg-noresult { padding: 0.45rem 0.6rem; font-size: 0.82rem; color: var(--ink-soft); }
+
+.pg-group-title,
+.pg-sub {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rubric);
+  margin: 1.2rem 0 0.5rem;
+}
+
+.pg-seg {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.pg-seg button {
+  flex: 1;
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.38rem 0.2rem;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pg-seg button:hover { background: var(--vellum-deep); }
+.pg-seg button[aria-pressed="true"] { background: var(--ink); color: var(--vellum); }
+
+.pg-summary { font-size: 0.78rem; color: var(--ink-soft); margin: 0.5rem 0 0; }
+
+.pg-legend { list-style: none; margin: 0; padding: 0; }
+.pg-linkkey li,
+.pg-legend button {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  color: var(--ink);
+}
+.pg-legend .pg-dot { justify-self: center; }
+.pg-legend .count {
+  font-size: 0.76rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Track buttons pick papers out rather than filter them: a pressed one
+   fills with its track's tint, like the CFP track boxes. */
+.pg-tracks button {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 0.32rem 0.4rem 0.32rem 0;
+  margin: 0 -0.4rem 0 0;
+  transition: background 0.12s;
+}
+.pg-tracks button:hover { background: var(--vellum-deep); }
+.pg-tracks button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--c) 14%, #fff);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent);
+  font-weight: 600;
+}
+.pg-tracks button[aria-pressed="true"] .count { color: var(--c); }
+
+.pg-linkkey li { padding: 0.22rem 0; }
+.pg-line-icon { width: 1.4rem; height: 0.55rem; justify-self: center; overflow: visible; }
+.pg-line-icon path { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; }
+.pg-line-icon .is-partial { stroke-dasharray: 3.5 2.5; }
+.pg-line-icon .is-text { stroke-dasharray: 1 2.6; }
+
+.pg-note { font-size: 0.74rem; line-height: 1.45; color: var(--ink-soft); margin: 0.35rem 0 0; }
+
+/* ---------------- Graph marks ---------------- */
+
+/* Links are grey at rest and near-black on the hovered or selected paper.
+   Their kind shows in the dash, never in colour, so the track colours stay
+   the only colour on the map. */
+.pg-link {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.16;
+  stroke-linecap: round;
+  transition: stroke-opacity 0.15s;
+}
+.pg-link.is-partial { stroke-dasharray: 5 4; }
+.pg-link.is-text { stroke-dasharray: 1.5 4; }
+.pg-link.is-hidden { display: none; }
+.pg-link.is-on { stroke-opacity: 0.72; }
+
+.pg-node {
+  stroke: #fff;
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.pg-node:focus { outline: none; }
+.pg-node:focus-visible { stroke: var(--ink); stroke-width: 3; }
+.pg-node.is-faded { opacity: 0.14; }
+.pg-node.is-match { stroke: var(--ink); stroke-width: 2; }
+.pg-node.is-hover { stroke: var(--ink); stroke-width: 2.5; }
+.pg-node.is-selected { stroke: var(--ink); stroke-width: 3.5; }
+
+/* the short title beside every dot */
+.pg-label {
+  font-family: var(--font-body);
+  fill: var(--ink-soft);
+  paint-order: stroke;
+  stroke: var(--pg-ground, #f7f8f8);
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.pg-label.is-hidden { display: none; }
+.pg-label.is-faded { opacity: 0.25; }
+
+/* the full title in a white box by the hovered and selected papers */
+.pg-card-label { pointer-events: none; }
+.pg-card-label rect {
+  fill: #fff;
+  stroke: var(--line);
+  filter: drop-shadow(0 2px 6px rgba(8, 44, 66, 0.14));
+}
+.pg-card-label text {
+  font-family: var(--font-body);
+  font-weight: 500;
+  fill: var(--ink);
+}
+.pg-card-label.is-selected rect { stroke: var(--ink); }
+.pg-card-label.is-selected text { font-weight: 600; }
+
+/* ---------------- Hint and view controls ---------------- */
+
+.pg-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 0.75rem;
+  transform: translateX(-50%);
+  max-width: calc(100% - 13rem);
+  margin: 0;
+  padding: 0.35rem 0.95rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 1;
+}
+.pg-link-btn {
+  font: inherit;
+  color: var(--rubric);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.pg-controls {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  z-index: 1;
+}
+.pg-controls button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pg-controls button:hover { background: var(--vellum-deep); }
+.pg-controls svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* ---------------- Paper details ---------------- */
+
+.pg-panel {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  width: 23.5rem;
+  overflow-y: auto;
+  padding: 1rem 1.3rem 1.4rem;
+  z-index: 3;
+}
+.pg-panel:focus { outline: none; }
+.pg-panel:focus-visible { outline: 2px solid var(--rubric); outline-offset: 2px; }
+/* the view controls step left of the open panel, and the hint (which the
+   panel makes redundant) steps aside */
+.pg-frame:has(.pg-panel:not([hidden])) .pg-controls { right: calc(23.5rem + 1.5rem); }
+.pg-frame:has(.pg-panel:not([hidden])) .pg-hint { display: none; }
+
+.pg-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.pg-close {
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.pg-close:hover { background: var(--vellum-deep); color: var(--ink); }
+
+.pg-title { font-size: 1.35rem; line-height: 1.25; margin: 0.45rem 0 0.4rem; }
+.pg-authors { font-size: 0.86rem; line-height: 1.45; color: var(--ink-soft); margin: 0 0 0.9rem; }
+
+.pg-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.pg-btn {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.42rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.pg-btn:hover { border-color: var(--ink); color: var(--ink); }
+.pg-btn--primary { background: var(--ink); border-color: var(--ink); color: var(--vellum); }
+.pg-btn--primary:hover { background: var(--rubric); border-color: var(--rubric); color: #fff; }
+.pg-btn.is-copied { border-color: var(--rubric); color: var(--rubric); }
+
+.pg-tldr {
+  margin: 1rem 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+.pg-tldr-label {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--rubric);
+}
+
+.pg-panel .pg-sub {
+  margin: 1.15rem 0 0.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+.pg-sub-count { color: var(--ink-soft); font-weight: 500; letter-spacing: 0.05em; }
+
+.pg-abstract {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.55;
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+  line-clamp: 7;
+  overflow: hidden;
+}
+.pg-abstract.is-open { display: block; -webkit-line-clamp: unset; line-clamp: none; }
+
+.pg-more {
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--rubric);
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-top: 0.35rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.pg-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.pg-chip {
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--vellum);
+  color: var(--ink);
+  cursor: pointer;
+}
+.pg-chip .n { margin-left: 0.35rem; font-size: 0.7rem; color: var(--ink-soft); }
+.pg-chip:hover:not(:disabled) { border-color: var(--rubric); color: var(--rubric); }
+.pg-chip[aria-pressed="true"] { background: var(--rubric); border-color: var(--rubric); color: #fff; }
+.pg-chip[aria-pressed="true"] .n { color: rgba(255, 255, 255, 0.8); }
+.pg-chip:disabled { cursor: default; background: transparent; }
+
+.pg-related { list-style: none; margin: 0; padding: 0; }
+.pg-related li + li { border-top: 1px solid var(--line); }
+.pg-related .why::before {
+  content: "";
+  display: inline-block;
+  width: 1.1rem;
+  height: 0;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+  border-top: 2px solid var(--ink-soft);
+}
+.pg-related .is-partial .why::before { border-top-style: dashed; }
+.pg-related .is-text .why::before { border-top-style: dotted; }
+.pg-related button {
+  display: grid;
+  grid-template-columns: 0.72rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pg-related .t { font-size: 0.87rem; line-height: 1.35; color: var(--ink); }
+.pg-related .why { grid-column: 2; font-size: 0.75rem; line-height: 1.4; color: var(--ink-soft); }
+.pg-related button:hover .t,
+.pg-related button:focus-visible .t { color: var(--rubric); text-decoration: underline; }
+.pg-empty { font-size: 0.84rem; color: var(--ink-soft); margin: 0; }
+
+/* ---------------- The list under the map: a column per track ---------------- */
+
+.pg-all {
+  padding: clamp(2rem, 5vw, 3.25rem) var(--page-pad) clamp(2.5rem, 6vw, 4.5rem);
+}
+
+/* the letterspaced teal label the section rails carry elsewhere */
+.pg-all-title {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--rubric);
+  margin: 0 0 1.25rem;
+}
+
+/* The boxes themselves are the CFP track boxes (.track in styles.css: hairline
+   border, a 5px bar and a light tint in the track's colour, ❧ bullets in the
+   same colour). Here they sit side by side, the same height in a row. */
+.pg-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.pg-col h3 .pg-sub-count {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+}
+.pg-col .pg-list { margin-top: 0.9rem; gap: 0.8rem; line-height: 1.45; }
+/* (titles take their box's colour through the .track rules in styles.css) */
+.pg-list-authors { display: block; margin-top: 0.15rem; font-size: 0.82rem; color: var(--ink-soft); }
+
+/* ---------------- Narrow screens ---------------- */
+
+/* the track columns stack once three would be too narrow for the titles */
+@media (max-width: 56rem) {
+  .pg-columns { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 48rem) {
+  .pg-stage { height: clamp(24rem, 68vh, 40rem); }
+  .pg-filters {
+    left: 0.5rem;
+    right: 0.5rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: auto;
+  }
+  .pg-filters.is-collapsed { right: auto; }
+  .pg-hint { display: none; }
+  .pg-controls { right: 0.5rem; bottom: 0.5rem; }
+  .pg-frame:has(.pg-panel:not([hidden])) .pg-controls { right: 0.5rem; }
+  /* details drop below the map as a sheet */
+  .pg-panel {
+    position: static;
+    width: auto;
+    margin-top: 0.75rem;
+    box-shadow: none;
+  }
+}

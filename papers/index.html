@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papers — AI &amp; Science: Evolution or Extinction? — NeurIPS 2026 Workshop</title>
+<meta name="description" content="The accepted papers of the NeurIPS 2026 workshop AI &amp; Science: Evolution or Extinction?, mapped by what they have in common.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Asimovian&family=Fleur+De+Leah&family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/styles.css?v=23">
+<link rel="stylesheet" href="/css/papers.css?v=5">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='50' y='50' font-size='78' text-anchor='middle' dominant-baseline='central'>❉</text></svg>">
+</head>
+<body>
+
+<header class="site-header" id="top">
+  <nav class="site-nav" aria-label="Main">
+    <a class="nav-brand" href="/">AI&nbsp;<span class="amp">&amp;</span>&nbsp;Scientific Knowledge</a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu">
+      <span class="nav-toggle-bar" aria-hidden="true"></span>
+      Menu
+    </button>
+    <ul class="nav-menu" id="nav-menu">
+      <li><a href="/">About</a></li>
+      <li><a href="/schedule/">Schedule</a></li>
+      <li><a href="/papers/" aria-current="page">Papers</a></li>
+      <li><a href="/call-for-papers/">Call for Papers</a></li>
+      <li><a class="nav-cta" href="https://openreview.net/group?id=NeurIPS.cc/2026/Workshop/AISciK" target="_blank" rel="noopener">Submit</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ======================= HERO (compact) ======================= -->
+  <section class="hero hero--compact">
+    <div class="hero-frame">
+      <p class="hero-eyebrow">Workshop at NeurIPS 2026</p>
+      <h1 class="hero-title">
+        <span class="hero-title-main">AI &amp; Science</span>
+        <span class="hero-title-sub"><span class="evolution">Evolution</span> <em>or</em> <span class="extinction">Extinction</span><span class="rubric">?</span></span>
+      </h1>
+    </div>
+  </section>
+
+  <!-- ======================= PAPER MAP ======================= -->
+  <!-- Built by /js/papers-graph.js from /papers/data.js, which
+       reviewing/fetch_accepted_papers.py generates. -->
+  <div class="pg" id="paper-map">
+    <noscript><p class="pg-sample">The interactive map needs JavaScript. The accepted papers are also listed on <a href="https://openreview.net/group?id=NeurIPS.cc/2026/Workshop/AISciK">OpenReview</a>.</p></noscript>
+    <p class="pg-sample" id="pg-sample" hidden><strong>Sample data.</strong> These papers are fictional placeholders used while building the page. Do not publish.</p>
+    <div class="pg-frame">
+      <div class="pg-stage" id="pg-stage">
+        <svg class="pg-svg" id="pg-svg" role="group" aria-label="Map of accepted papers"></svg>
+
+        <aside class="pg-filters pg-card" id="pg-filters" aria-label="Map filters">
+          <div class="pg-filters-head">
+            <h3>Paper map</h3>
+            <button type="button" class="pg-hide" id="pg-hide" aria-expanded="true" aria-controls="pg-filters-body">Hide</button>
+          </div>
+          <div class="pg-filters-body" id="pg-filters-body">
+            <label class="pg-search">
+              <span class="visually-hidden">Search papers</span>
+              <input type="search" id="pg-search" placeholder="Search titles, authors, keywords" autocomplete="off">
+              <kbd aria-hidden="true">/</kbd>
+            </label>
+            <ul class="pg-results" id="pg-results" hidden></ul>
+
+            <p class="pg-group-title" id="pg-k-label">Links per paper</p>
+            <div class="pg-seg" id="pg-topk" role="group" aria-labelledby="pg-k-label">
+              <button type="button" data-k="3">Strongest 3</button>
+              <button type="button" data-k="6">Strongest 6</button>
+              <button type="button" data-k="0">All</button>
+            </div>
+            <p class="pg-summary" id="pg-summary"></p>
+
+            <p class="pg-group-title">Tracks</p>
+            <ul class="pg-legend pg-tracks" id="pg-tracks"></ul>
+            <p class="pg-note">Select one or more tracks to pick out their papers.</p>
+
+            <p class="pg-group-title">Links</p>
+            <ul class="pg-legend pg-linkkey" aria-label="What the lines mean">
+              <li><svg class="pg-line-icon" viewBox="0 0 22 8" aria-hidden="true"><path d="M1 6 Q 11 -2 21 6" class="is-exact"/></svg><span>Same keyword</span></li>
+              <li><svg class="pg-line-icon" viewBox="0 0 22 8" aria-hidden="true"><path d="M1 6 Q 11 -2 21 6" class="is-partial"/></svg><span>Related keywords</span></li>
+              <li><svg class="pg-line-icon" viewBox="0 0 22 8" aria-hidden="true"><path d="M1 6 Q 11 -2 21 6" class="is-text"/></svg><span>Similar title &amp; abstract</span></li>
+            </ul>
+            <p class="pg-note">Thicker lines mean more in common. Hover or click a paper to see only its links.</p>
+          </div>
+        </aside>
+
+        <p class="pg-hint" id="pg-hint" aria-live="polite"></p>
+
+        <div class="pg-controls" role="group" aria-label="Map view">
+          <button type="button" id="pg-zoom-in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+          <button type="button" id="pg-zoom-out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button>
+          <button type="button" id="pg-fit" aria-label="Fit the map to the view" title="Fit to view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>        </div>
+      </div>
+
+      <aside class="pg-panel pg-card" id="pg-panel" aria-label="Paper details" tabindex="-1" hidden></aside>
+    </div>
+  </div>
+
+  <!-- ======================= ALL PAPERS ======================= -->
+  <!-- One column per track, the full width of the map above. -->
+  <section class="pg-all" id="paper-list" aria-labelledby="pg-all-title">
+    <h2 class="pg-all-title" id="pg-all-title">All papers</h2>
+    <div class="pg-columns" id="pg-list"></div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="hero-rule" aria-hidden="true"><span>❉</span></div>
+  <p>Questions? Write to <a href="mailto:aiscik.workshop@gmail.com">aiscik.workshop@gmail.com</a></p>
+  <p class="footnote">A workshop at <a href="https://neurips.cc">NeurIPS 2026</a> · Atlanta, Georgia, USA</p>
+  <p class="footnote">Banner: <a href="https://commons.wikimedia.org/wiki/File:Atlanta_Skyline_-_Piedmont_Park.png">Atlanta skyline from Piedmont Park</a> by <a href="https://www.flickr.com/photos/seanpinto/26354316925/">seanpinto</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC&nbsp;BY&nbsp;2.0</a></p>
+</footer>
+
+<script src="/js/main.js?v=18"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="/papers/data.js?v=1"></script>
+<script src="/js/papers-graph.js?v=5"></script>
+</body>
+</html>

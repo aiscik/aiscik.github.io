@@ -961,13 +961,9 @@
         h('ul', { class: 'topic-list pg-list' }, ps.map(function (p) {
           return h('li', null,
             h('a', {
-              href: '#paper=' + encodeURIComponent(p.id),
-              text: p.title,
-              onclick: function (ev) {
-                ev.preventDefault();
-                document.getElementById('paper-map').scrollIntoView({ block: 'start' });
-                select(p, { force: true });
-              }
+              // the title opens the paper on OpenReview
+              href: forumUrl(p.id), target: '_blank', rel: 'noopener',
+              text: p.title
             }),
             h('span', { class: 'pg-list-authors' }, p.authors.join(', '),
               p.poster ? [' · ', h('a', { class: 'pg-list-poster', href: p.poster, target: '_blank', rel: 'noopener', text: 'Poster' })] : null));

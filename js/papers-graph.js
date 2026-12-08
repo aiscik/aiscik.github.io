@@ -780,6 +780,7 @@
       h('p', { class: 'pg-authors', text: p.authors.join(', ') }),
       h('div', { class: 'pg-actions' },
         h('a', { class: 'pg-btn pg-btn--primary', href: forumUrl(p.id), target: '_blank', rel: 'noopener', text: 'Open on OpenReview' }),
+        p.poster ? h('a', { class: 'pg-btn', href: p.poster, target: '_blank', rel: 'noopener', text: 'View poster' }) : null,
         h('button', { type: 'button', class: 'pg-btn', text: 'Copy link', onclick: function () { copyLink(this); } })),
       p.tldr ? h('p', { class: 'pg-tldr' }, h('span', { class: 'pg-tldr-label', text: 'TLDR' }), ' ', p.tldr) : null,
       h('h4', { class: 'pg-sub', text: 'Abstract' }),
@@ -968,7 +969,8 @@
                 select(p, { force: true });
               }
             }),
-            h('span', { class: 'pg-list-authors', text: p.authors.join(', ') }));
+            h('span', { class: 'pg-list-authors' }, p.authors.join(', '),
+              p.poster ? [' · ', h('a', { class: 'pg-list-poster', href: p.poster, target: '_blank', rel: 'noopener', text: 'Poster' })] : null));
         })));
     }).filter(Boolean));
   }

@@ -55,6 +55,10 @@ To rebuild from the last fetch without logging in (for example after editing the
 keyword synonym list in the script), run it with `--build-only`. After
 regenerating, bump the `?v=N` on `data.js` in `papers/index.html`.
 
+Each build also checks neurips.cc for the papers' posters (public images; no
+login needed) and adds a poster link for every one that has been uploaded. To
+pick up newly uploaded posters, just rerun `--build-only` and redeploy.
+
 Papers are linked by keywords only: the same keyword (strongest), keywords that
 share a distinctive word, and, for a paper no keyword joins to anything, the
 paper whose title and abstract are most similar. Topics and academic fields from

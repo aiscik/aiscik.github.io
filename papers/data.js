@@ -211,7 +211,8 @@ window.AISCIK_PAPERS = {
     "ai mediated science",
     "ai science evaluation tools",
     "critically engaged pragmatism"
-   ]
+   ],
+   "poster": "https://neurips.cc/media/PosterPDFs/NeurIPS%202026/165475.png"
   },
   {
    "id": "nTgyXIADos",
@@ -317,7 +318,8 @@ window.AISCIK_PAPERS = {
     "science and technology studies",
     "substitution record",
     "vouching"
-   ]
+   ],
+   "poster": "https://neurips.cc/media/PosterPDFs/NeurIPS%202026/165494.png"
   },
   {
    "id": "flCPxOAs5G",
@@ -376,7 +378,8 @@ window.AISCIK_PAPERS = {
     "large language model evaluation",
     "medical ai",
     "medical benchmark"
-   ]
+   ],
+   "poster": "https://neurips.cc/media/PosterPDFs/NeurIPS%202026/165480.png"
   },
   {
    "id": "qFt4NuS70I",
@@ -422,7 +425,8 @@ window.AISCIK_PAPERS = {
     "scientific progress",
     "scientific understanding",
     "understanding"
-   ]
+   ],
+   "poster": "https://neurips.cc/media/PosterPDFs/NeurIPS%202026/165476.png"
   },
   {
    "id": "zhbFNr2x5i",
@@ -444,7 +448,8 @@ window.AISCIK_PAPERS = {
     "reasoning evaluation",
     "string theory",
     "tacit knowledge"
-   ]
+   ],
+   "poster": "https://neurips.cc/media/PosterPDFs/NeurIPS%202026/165473.png"
   },
   {
    "id": "Qkl9UOn4cL",
@@ -462,7 +467,8 @@ window.AISCIK_PAPERS = {
     "standpoint theory in science",
     "style",
     "taste"
-   ]
+   ],
+   "poster": "https://neurips.cc/media/PosterPDFs/NeurIPS%202026/165486.png"
   },
   {
    "id": "ACFyms7UoH",
